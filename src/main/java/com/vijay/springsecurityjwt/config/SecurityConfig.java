@@ -33,7 +33,7 @@ public class SecurityConfig {
 	                        .requestMatchers("/api/v1/admin/**").hasAuthority("ADMIN")
 	                        .anyRequest().authenticated()
 	                )
-	                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+	                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class) // use jwtFilter before UsernamePasswordAuthenticationFiler.
 	                .build();
 	    }
 	

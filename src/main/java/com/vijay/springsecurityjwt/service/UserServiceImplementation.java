@@ -28,7 +28,7 @@ import io.jsonwebtoken.Jwts;
 @Component
 public class UserServiceImplementation implements UserService {
 	
-	private final PasswordEncoder passwordEncoder;
+	
 
 	@Autowired
 	Mapper mapper;
@@ -43,10 +43,8 @@ public class UserServiceImplementation implements UserService {
 	AuthenticationManager authenticationManager;
 
 
-	UserServiceImplementation(PasswordEncoder passwordEncoder) {
-		this.passwordEncoder = passwordEncoder;
-	}
-	
+	@Autowired
+	PasswordEncoder passwordEncoder;
 	
 	public RegisterResponseDTO register(RegisterRequestDTO registerRequestDTO) {
 		try {
@@ -87,12 +85,16 @@ public class UserServiceImplementation implements UserService {
 		 // use Authentication manager to avoid manually
 		 
 		// 🔥 Spring handles authentication
+		 
+		 //   authenticationManager.authenticate this is the main entry point for authentication, it calls bean authenticationManager present in securityconfig.
 	        var authentication = authenticationManager.authenticate(
 	                new UsernamePasswordAuthenticationToken(
 	                		loginRequestDTO.getUsername(),
 	                		loginRequestDTO.getPassword()
 	                )
 	        );
+	        
+	        
 	        
 	     // get authenticated user
 	        UserDetails user = (UserDetails) authentication.getPrincipal();
@@ -105,5 +107,86 @@ public class UserServiceImplementation implements UserService {
         		 .role(userDb.getRole().name())
         		 .build();
 	}
+	
+	/* Step 1:  Create Authentication Request Object
+	            new UsernamePasswordAuthenticationToken(username, password)
+
+	           👉 This object contains:
+
+	            username (principal)
+	            password (credentials)
+	           ❌ NOT authenticated yet  
+	           
+	   Step 2:   Call AuthenticationManager
+                 authenticationManager.authenticate(...)
+
+                 👉 This triggers Spring Security’s authentication process
+	           
+	            
+	  Step 3:   AuthenticationManager → AuthenticationProvider
+
+              Internally, Spring uses:
+             👉 AuthenticationManager → delegates to → AuthenticationProvider
+
+              Most commonly:
+              ✅ DaoAuthenticationProvider
+              
+      Step 4:    Load User from DB
+                 The provider calls:
+                 userDetailsService.loadUserByUsername(username)
+                 👉 Your implementation fetches:
+
+                  username
+                  hashed password
+                  roles
+                  
+      Step 5️:     Password Verification 🔐 (MOST IMPORTANT)
+
+                  Spring now compares passwords using your configured encoder:
+
+                  passwordEncoder.matches(rawPassword, storedEncodedPassword)
+
+                 👉 Example:
+
+                 Type	                 Value
+                 Input password	         1234
+                 Stored password	     $2a$10$abc... (BCrypt hash)
+
+                 👉 Internally:
+
+                 matches("1234", "$2a$10$abc...")
+
+                 ✔️ If match → success
+                 ❌ If not → throws exception
+
+     Step 6️:     If Authentication SUCCESS ✅
+
+                 Spring returns a fully authenticated object:
+
+                  UsernamePasswordAuthenticationToken
+
+                 Now it contains:
+
+                  userDetails
+                  authorities (roles)
+                  authenticated = true
+                  
+     Step 7:    If Authentication FAIL ❌
+
+                Spring throws exception like:
+
+                BadCredentialsException
+               UsernameNotFoundException
+    Step 8:            
+               🔁 Final Result
+                var authentication = ...
+
+                👉 This object now represents:
+ 
+                ✔️ Authenticated user
+                ✔️ Contains roles
+                ✔️ Ready for JWT generation
+	            */
+	
 
 }
