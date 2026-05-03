@@ -9,6 +9,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.vijay.springsecurityjwt.Security.JWTUtil;
 import com.vijay.springsecurityjwt.dto.LoginRequestDTO;
@@ -25,7 +26,7 @@ import io.jsonwebtoken.Jwts;
 
 
 
-@Component
+@Service
 public class UserServiceImplementation implements UserService {
 	
 	

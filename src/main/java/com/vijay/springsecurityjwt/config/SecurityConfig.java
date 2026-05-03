@@ -25,11 +25,13 @@ public class SecurityConfig {
 	
 	 @Bean
 	    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		 System.out.println("I am inside filterchain");
 
 	        return http
 	                .csrf(csrf -> csrf.disable())
 	                .authorizeHttpRequests(auth -> auth
 	                        .requestMatchers("/api/v1/public/**").permitAll()
+	                        .requestMatchers("/api/v1/auth/**").permitAll()
 	                        .requestMatchers("/api/v1/admin/**").hasAuthority("ADMIN")
 	                        .anyRequest().authenticated()
 	                )

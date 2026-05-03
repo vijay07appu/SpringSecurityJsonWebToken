@@ -33,6 +33,16 @@ public class JWTUtil {
 	                .signWith(key)
 	                .compact();
 	    }
+	    public String generateAccessToken(String username) {
+	    	User user=userRepository.findByUsername(username);
+	        return Jwts.builder()
+	                .setSubject(user.getUsername())
+	                .claim("role", user.getRole().name())
+	                .setIssuedAt(new Date())
+	                .setExpiration(new Date(System.currentTimeMillis() + 1*1000*60)) 
+	                .signWith(key)
+	                .compact();
+	    }
 
 	    public String extractUsername(String token) {
 	        return getClaims(token).getSubject();
@@ -48,6 +58,15 @@ public class JWTUtil {
 	                .build()
 	                .parseClaimsJws(token)
 	                .getBody();
+	    }
+	    
+	    public boolean isValid(String token) {
+	        try {
+	            extractUsername(token);
+	            return true;
+	        } catch (Exception e) {
+	            return false;
+	        }
 	    }
 
 }
